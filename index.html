@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snowflake generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+<section class="top">
+<div class="wrap">
+<h1>Snowflake generator</h1>
+<p>Each name or phrase grows its own snowflake, the same every time. Save it as a looping GIF to text, or as a print-ready card.</p>
+<div class="grid">
+<div class="stage">
+<div class="sheet" id="sheet"><canvas id="cv" aria-label="Card preview" role="img"></canvas></div>
+<div class="cap"><span id="stat">Drawing…</span><span id="hexmm"></span></div>
+<div class="under"><label class="chk"><input type="checkbox" id="play"> Play animation</label></div>
+</div>
+<div class="panel">
+<h3>Snowflake</h3>
+<div class="row">
+<label class="lab" for="seed">Name or phrase</label>
+<div class="seed"><input id="seed" value="Merry Christmas" autocomplete="off"><button class="btn" id="shuf" type="button" aria-label="Random seed">Shuffle</button></div>
+</div>
+<div class="row"><label class="lab" for="greet">Greeting</label>
+<textarea id="greet" rows="2"></textarea>
+<p class="note">{name} is replaced by the name above. Leave empty for no text.</p></div>
+<div class="row"><label class="lab" for="from">From</label>
+<textarea id="from" rows="2" placeholder="Shown at the bottom of the card"></textarea></div>
+<div class="row"><label class="lab" for="message">Hidden message</label>
+<div class="seed"><input id="message" autocomplete="off"></div>
+<p class="note">Appears in the centre just before the snowflake grows. Leave empty for none.</p></div>
+<div><button class="btn pri wide" id="dgif" type="button">Save GIF</button>
+<p class="note" id="gifnote">6 second loop, sized for iMessage.</p></div>
+<div class="row"><div class="lab"><label for="res">Resolution</label><output id="resv"></output></div><input type="range" id="res" min="30" max="200" step="1" value="56"></div>
+<div class="row"><div class="lab"><label for="wt">Line weight</label><output id="wtv"></output></div><input type="range" id="wt" min="0.4" max="1.6" step="0.05" value="0.7"></div>
+<div class="row"><div class="lab"><label for="dither">Edge dither</label><output id="ditherv"></output></div><input type="range" id="dither" min="0" max="2" step="0.1" value="0.8"></div>
+<div class="row"><div class="lab"><label for="shade">Twig shading</label><output id="shadev"></output></div><input type="range" id="shade" min="0" max="1" step="0.05" value="1"></div>
+<div class="row"><div class="lab"><label for="fade">Tip fade</label><output id="fadev"></output></div><input type="range" id="fade" min="0" max="1" step="0.05" value="0.6"></div>
+<div class="row"><div class="lab"><label for="mm">Flake width</label></div>
+<div class="mm"><input id="mm" type="number" min="20" max="400" step="1" value="100"><span class="note">mm, tip to tip</span></div></div>
+
+<h3>Card</h3>
+<div class="row"><label class="lab" for="fmt">Format</label>
+<select id="fmt">
+<option value="127x159">4:5, portrait (best for texting)</option>
+<option value="127x178">5 × 7 in, portrait</option>
+<option value="178x127">5 × 7 in, landscape</option>
+<option value="105x148">A6, portrait</option>
+<option value="148x105">A6, landscape</option>
+<option value="102x152">4 × 6 in, portrait</option>
+<option value="140x140">Square, 140 mm</option>
+<option value="only">Flake only, no card</option>
+</select></div>
+<div id="cardctl" class="row" style="gap:16px">
+<div class="row"><div class="lab"><span>Background</span></div><div class="pats" id="pats"></div></div>
+<div class="row"><div class="lab"><label for="dens">Background density</label><output id="densv"></output></div><input type="range" id="dens" min="0.2" max="2" step="0.05" value="1"></div>
+<div class="row"><div class="lab"><label for="clear">Clear space around flake</label><output id="clearv"></output></div><input type="range" id="clear" min="0" max="10" step="1" value="3"></div>
+<div class="row"><div class="lab"><label for="pos">Flake height</label><output id="posv"></output></div><input type="range" id="pos" min="0.2" max="0.8" step="0.01" value="0.44"></div>
+<div class="row"><div class="lab"><span>Paper</span></div><div class="sw" id="paper"></div></div>
+</div>
+<div class="row"><div class="lab"><span>Ink</span></div><div class="sw" id="sw"></div></div>
+<div class="row"><div class="lab"><label for="gap">Gap between pixels</label><output id="gapv"></output></div><input type="range" id="gap" min="0" max="30" step="1" value="12"></div>
+
+<h3>Print</h3>
+<label class="chk" id="bleedrow"><input type="checkbox" id="bleed"> Add 3 mm bleed on every side</label>
+<div class="two"><button class="btn" id="dsvg" type="button">Save SVG</button><button class="btn" id="dpng" type="button">Save PNG</button></div>
+<p class="note" id="dlnote">SVG is vector, in millimetres, ink as one path. PNG is 300 dpi.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="gal">
+<div class="wrap">
+<div class="ghead"><div><h2>Pick your favorites</h2><p>One flake per line of names. Tap any to load it above, or shuffle for random ones.</p></div></div>
+<div class="gcols">
+<div class="thumbs" id="thumbs"></div>
+<div class="names">
+<label class="lab" for="names">Names, one per line</label>
+<textarea id="names">Mom and Dad
+Aunt May
+Grandma
+The Lees
+Kai
+Joy
+Sam and Pat
+Uncle Ben
+Ana</textarea>
+<p class="note">Sample names. Replace with your card list.</p>
+<div class="two"><button class="btn" id="usenames" type="button">Use names</button><button class="btn" id="rand9" type="button">9 random</button></div>
+</div>
+</div>
+</div>
+</section>
+
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
